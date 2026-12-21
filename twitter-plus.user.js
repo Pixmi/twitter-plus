@@ -4,7 +4,7 @@
 // @name:zh-CN  Twitterᴾˡᵘˢ
 // @name:ja     Twitterᴾˡᵘˢ
 // @namespace   https://github.com/Pixmi/twitter-plus
-// @version     0.5.0
+// @version     0.5.1
 // @description         Enhance the X(Twitter) user experience. View original quality images and customize the removal of spam tweets.
 // @description:zh-TW   增強 X(Twitter) 使用體驗。讀取原始畫質圖片、自定義移除垃圾推文。
 // @description:zh-CN   增强 X(Twitter) 使用体验。读取原始画质图片、自定义移除垃圾推文。
@@ -33,7 +33,7 @@
 GM_addStyle(`
 iframe#twitter_plus_setting {
     max-width: 300px !important;
-    max-height: 300px !important;
+    max-height: 350px !important;
 }
 /* collapse instead of display: none, X's virtual list ignores rows without height and leaves a blank space. */
 [data-twitter-plus-hidden] {
@@ -71,6 +71,7 @@ iframe#twitter_plus_setting {
     else {
         const MAX_HASHTAGS = Number(GM_getValue('MAX_HASHTAGS', 20));
         const OUT_HASHTAGS = GM_getValue('OUT_HASHTAGS', '#tag1,#tag2').split(',').map(tag => tag.trim()).filter(Boolean);
+        const HIDE_ADS = GM_getValue('HIDE_ADS', false);
         // what X set before the rewrite, and the original URLs that failed to load.
         const sources = new WeakMap();
         const failedUrls = new Set();
@@ -97,7 +98,22 @@ iframe#twitter_plus_setting {
             image.src = source.src;
             if (source.srcset !== null) image.srcset = source.srcset;
         };
-        const FILTER_ENABLED = MAX_HASHTAGS > 0 || OUT_HASHTAGS.length > 0;
+        const FILTER_ENABLED = HIDE_ADS || MAX_HASHTAGS > 0 || OUT_HASHTAGS.length > 0;
+        // promoted tweets have no mark in the DOM, only a `promotion` prop in the React components around them.
+        // if X changes it the ads are just shown again, normal tweets are not affected.
+        const isAd = (container) => {
+            const article = container.matches('article') ? container : container.querySelector('article');
+            // Firefox hides the properties added by the page behind wrappedJSObject.
+            const element = article?.wrappedJSObject || article;
+            const fiberKey = element && Object.keys(element).find(key => key.startsWith('__reactFiber$'));
+            let fiber = fiberKey && element[fiberKey];
+            // do not go beyond the list item.
+            for (let depth = 0; fiber && fiber.type != 'li' && depth < 12; depth++) {
+                if (fiber.memoizedProps?.promotion) return true;
+                fiber = fiber.return;
+            }
+            return false;
+        };
         const isSpam = (container) => {
             const hashtags = Array.from(container.querySelectorAll('a[href^="/hashtag/"]'), tag => tag.textContent.trim());
             // reaching the numbers of hashtags, 0 to disable.
@@ -112,7 +128,7 @@ iframe#twitter_plus_setting {
                 || article;
         };
         const updateContainer = (container) => {
-            container.toggleAttribute('data-twitter-plus-hidden', isSpam(container));
+            container.toggleAttribute('data-twitter-plus-hidden', (HIDE_ADS && isAd(container)) || isSpam(container));
         };
         const scan = (node, containers) => {
             if (node.nodeName == 'IMG') return updateImage(node);
@@ -176,6 +192,10 @@ const config = new GM_config({
             flex-direction: column;
             margin-bottom: 1rem !important;
         }
+        #twitter_plus_setting_HIDE_ADS_var {
+            flex-direction: row;
+            align-items: center;
+        }
     `,
     'title': 'Remove Spam',
     'fields': {
@@ -192,16 +212,24 @@ const config = new GM_config({
             'type': 'textarea',
             'title': 'Must include # and separated by commas.',
             'default': '#tag1,#tag2',
+        },
+        'HIDE_ADS': {
+            'label': '[Experimental] Hide promoted tweets',
+            'type': 'checkbox',
+            'title': 'Reload the page after saving.',
+            'default': false,
         }
     },
     'events': {
         'init': () => {
             config.set('MAX_HASHTAGS', GM_getValue('MAX_HASHTAGS', 20));
             config.set('OUT_HASHTAGS', GM_getValue('OUT_HASHTAGS', '#tag1,#tag2'));
+            config.set('HIDE_ADS', GM_getValue('HIDE_ADS', false));
         },
         'save': () => {
             GM_setValue('OUT_HASHTAGS', config.get('OUT_HASHTAGS'));
             GM_setValue('MAX_HASHTAGS', config.get('MAX_HASHTAGS'));
+            GM_setValue('HIDE_ADS', config.get('HIDE_ADS'));
             config.close();
         }
     }

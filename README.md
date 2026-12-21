@@ -17,9 +17,11 @@ Enhance the X(Twitter) user experience. View original quality images and customi
 
   ![image](https://i.imgur.com/hYsNBm0.png)
 
-### About official ads tweets
+### Hide promoted tweets [Experimental]
 
-Due to frequent updates from the officials, the feature for removing ads has been canceled to avoid misjudgment.
+Disabled by default. Enable it in the settings and reload the page.
+
+It relies on internal data of X, so it may stop working after X is updated. In that case the ads are simply shown again.
 
 ### Install
 
