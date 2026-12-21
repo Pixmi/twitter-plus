@@ -7,7 +7,13 @@ Enhance the X(Twitter) user experience. View original quality images and customi
 
 * Access images in their original quality; you can copy the image URL or save it directly from the right-click menu to obtain the original quality.
 
-* Remove tweets containing specific hashtags or tweets that exceed the maximum hashtag limit (default maximum is 20).
+  > X replaces the right-click menu of images in the timeline, this script restores the browser one.
+  >
+  > All tweet images are loaded in their original quality, which uses more data.
+
+* Remove tweets containing specific hashtags or tweets that reach the maximum hashtag limit (default is 20, set to 0 to disable).
+
+  > Hashtags are case-sensitive. Reload the page after saving the settings.
 
   ![image](https://i.imgur.com/hYsNBm0.png)
 
