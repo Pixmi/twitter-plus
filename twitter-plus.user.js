@@ -171,7 +171,18 @@ iframe#twitter_plus_setting {
     }
 })();
 
-GM_registerMenuCommand('Setting', () => config.open());
+// the settings may have been changed in another tab, read them again before opening the dialog.
+const loadSettings = () => {
+    config.set('MAX_HASHTAGS', GM_getValue('MAX_HASHTAGS', 20));
+    config.set('OUT_HASHTAGS', GM_getValue('OUT_HASHTAGS', '#tag1,#tag2'));
+    config.set('HIDE_ADS', GM_getValue('HIDE_ADS', false));
+};
+
+GM_registerMenuCommand('Setting', () => {
+    if (config.isOpen) return;
+    loadSettings();
+    config.open();
+});
 
 const config = new GM_config({
     'id': 'twitter_plus_setting',
@@ -221,11 +232,7 @@ const config = new GM_config({
         }
     },
     'events': {
-        'init': () => {
-            config.set('MAX_HASHTAGS', GM_getValue('MAX_HASHTAGS', 20));
-            config.set('OUT_HASHTAGS', GM_getValue('OUT_HASHTAGS', '#tag1,#tag2'));
-            config.set('HIDE_ADS', GM_getValue('HIDE_ADS', false));
-        },
+        'init': () => loadSettings(),
         'save': () => {
             GM_setValue('OUT_HASHTAGS', config.get('OUT_HASHTAGS'));
             GM_setValue('MAX_HASHTAGS', config.get('MAX_HASHTAGS'));
