@@ -71,14 +71,31 @@ iframe#twitter_plus_setting {
     else {
         const MAX_HASHTAGS = Number(GM_getValue('MAX_HASHTAGS', 20));
         const OUT_HASHTAGS = GM_getValue('OUT_HASHTAGS', '#tag1,#tag2').split(',').map(tag => tag.trim()).filter(Boolean);
+        // what X set before the rewrite, and the original URLs that failed to load.
+        const sources = new WeakMap();
+        const failedUrls = new Set();
         // load the original quality image.
         const updateImage = (image) => {
             const originUrl = getOriginUrl(image.src);
-            if (!originUrl) return;
-            if (image.src != originUrl) image.src = originUrl;
+            if (!originUrl || failedUrls.has(originUrl)) return;
+            const src = image.src;
+            const srcset = image.getAttribute('srcset');
+            if (src == originUrl && (srcset === null || srcset == originUrl)) return;
+            sources.set(image, { src, srcset });
+            image.src = originUrl;
             // srcset takes precedence over src, so point it to the original image as well.
             // removing it makes Chrome report a wrong image size.
-            if (image.hasAttribute('srcset') && image.srcset != originUrl) image.srcset = originUrl;
+            if (srcset !== null) image.srcset = originUrl;
+        };
+        // put back the image X provided when the original one is not available.
+        const restoreImage = (image) => {
+            const source = sources.get(image);
+            const originUrl = getOriginUrl(image.src);
+            if (!source || image.src != originUrl) return;
+            failedUrls.add(originUrl);
+            sources.delete(image);
+            image.src = source.src;
+            if (source.srcset !== null) image.srcset = source.srcset;
         };
         const FILTER_ENABLED = MAX_HASHTAGS > 0 || OUT_HASHTAGS.length > 0;
         const isSpam = (container) => {
@@ -120,6 +137,10 @@ iframe#twitter_plus_setting {
             }
             containers.forEach(updateContainer);
         };
+        // error events do not bubble, listen in the capture phase.
+        window.addEventListener('error', (event) => {
+            if (event.target.nodeName == 'IMG') restoreImage(event.target);
+        }, true);
         const observer = new MutationObserver(callback);
         // start observe
         observer.observe(document.body, { attributes: true, attributeFilter: ['src', 'srcset'], childList: true, subtree: true });
