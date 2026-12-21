@@ -1,7 +1,7 @@
 ## Twitterᴾˡᵘˢ
 增強 X(Twitter) 使用體驗。讀取原始畫質圖片、自定義移除垃圾推文。
 
-![image](https://i.imgur.com/O4HucPC.jpg)
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/remove-spam.jpg)
 
 ### 主要功能
 
@@ -15,11 +15,17 @@
 
   > Hashtag 會區分大小寫，儲存設定後請重新整理頁面。
 
-  ![image](https://i.imgur.com/hYsNBm0.png)
+### 設定
 
-### 關於廣告推文
+在 X 頁面點擊腳本管理器的圖示，再點選 Twitterᴾˡᵘˢ 下方的 **Setting**。
 
-由於官方頻繁的更新，為了避免誤判已經取消移除廣告的功能。
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/settings.png)
+
+### 隱藏廣告推文 [實驗性]
+
+預設關閉，請在設定中啟用並重新整理頁面。
+
+此功能依賴 X 的內部資料，X 改版後可能會失效，屆時廣告只會重新顯示。
 
 ### 安裝
 

@@ -2,7 +2,7 @@
 
 X（Twitter）のユーザー体験を向上させる。オリジナル品質の画像を表示し、スパムツイートの削除をカスタマイズする。
 
-![image](https://i.imgur.com/O4HucPC.jpg)
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/remove-spam.jpg)
 
 ### 主な機能
 
@@ -16,11 +16,17 @@ X（Twitter）のユーザー体験を向上させる。オリジナル品質の
 
   > ハッシュタグは大文字と小文字を区別します。設定を保存した後はページを再読み込みしてください。
 
-  ![image](https://i.imgur.com/hYsNBm0.png)
+### 設定
 
-### 公式広告
+X のページでスクリプトマネージャーのアイコンをクリックし、Twitterᴾˡᵘˢ の下にある **Setting** を選択してください。
 
-公式の頻繁な更新により、誤判を避けるために広告削除機能が廃止されました。
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/settings.png)
+
+### 広告ツイートを非表示 [実験的]
+
+デフォルトでは無効です。設定で有効にし、ページを再読み込みしてください。
+
+X の内部データに依存しているため、X の更新後に動作しなくなる可能性があります。その場合は広告が再び表示されるだけです。
 
 ### インストール
 
