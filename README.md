@@ -1,7 +1,7 @@
 ## Twitterᴾˡᵘˢ
 Enhance the X(Twitter) user experience. View original quality images and customize the removal of spam tweets.
 
-![image](https://i.imgur.com/O4HucPC.jpg)
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/remove-spam.jpg)
 
 ### Main features
 
@@ -15,7 +15,11 @@ Enhance the X(Twitter) user experience. View original quality images and customi
 
   > Hashtags are case-sensitive. Reload the page after saving the settings.
 
-  ![image](https://i.imgur.com/hYsNBm0.png)
+### Settings
+
+Click the icon of your userscript manager on an X page, then choose **Setting** under Twitterᴾˡᵘˢ.
+
+![image](https://github.com/Pixmi/twitter-plus/raw/main/images/settings.png)
 
 ### Hide promoted tweets [Experimental]
 
